@@ -5,33 +5,13 @@
 USoundBase* UFootstepSoundBank::GetSound(EPhysicalSurface Surface) const
 {
 
-	USoundBase* SelectedSound = nullptr;
+	const TObjectPtr<USoundBase>* Found = SurfaceSounds.Find(Surface);
 
-	// Switch
-	switch (Surface)
+	if(Found && *Found)
 	{
-	case SurfaceType1:
-		SelectedSound = StoneSound;
-		break;
-	case SurfaceType2:
-		SelectedSound = GravelSound;
-		break;
-	case SurfaceType3:
-		SelectedSound = MetalSound;
-		break;
-	case SurfaceType4:
-		SelectedSound = GrassSound;
-		break;
-	default:
-		SelectedSound = DefaultSound;
-		break;
+		return *Found;
 	}
 
-	if (!SelectedSound)
-	{
-		SelectedSound = DefaultSound;
-	}
-
-	return SelectedSound;
+	return DefaultSound;
 
 }

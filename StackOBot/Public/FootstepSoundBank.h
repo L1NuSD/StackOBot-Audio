@@ -15,20 +15,12 @@ UDataAsset
 
 public:
 	USoundBase* GetSound(EPhysicalSurface Surface) const;
-
+	/** Played when the surface has no physical material, or its surface type has no sound in Surface Sounds.*/
 	UPROPERTY(EditAnywhere, Category = "Footstep Audio", meta = (DisplayName = "Default Sound"))
 	TObjectPtr<USoundBase> DefaultSound;
-
+	
+	/** Footstep sound for each surface type. Click + to add a surface; surfaces not listed use Default Sound.*/
 	UPROPERTY(EditAnywhere, Category = "Footstep Audio")
-	TObjectPtr<USoundBase> StoneSound;
-
-	UPROPERTY(EditAnywhere, Category = "Footstep Audio")
-	TObjectPtr<USoundBase> GravelSound;
-
-	UPROPERTY(EditAnywhere, Category = "Footstep Audio")
-	TObjectPtr<USoundBase> MetalSound;
-
-	UPROPERTY(EditAnywhere, Category = "Footstep Audio")
-	TObjectPtr<USoundBase> GrassSound;
+	TMap<TEnumAsByte<EPhysicalSurface>, TObjectPtr<USoundBase>> SurfaceSounds;
 
 };
