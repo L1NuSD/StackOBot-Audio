@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Chaos/ChaosEngineInterface.h"
 #include "Animation/AnimNotifies/AnimNotify.h"
 #include "AnimNotify_BotFS.generated.h"
 
@@ -20,6 +21,10 @@ public:
 	// SoundBank
 	UPROPERTY(EditAnywhere, Category = "Footstep SoundBank")
 	TObjectPtr<UFootstepSoundBank> SoundBank;
+
+	/** Surface to audition in the Animation Editor preview, where there is no ground to trace. */
+	UPROPERTY(EditAnywhere, Category = "Preview Surface")
+	TEnumAsByte<EPhysicalSurface> PreviewSurface = SurfaceType_Default;
 
 	//Foot Skeletal
 	UPROPERTY(EditAnywhere, Category = "Foot")

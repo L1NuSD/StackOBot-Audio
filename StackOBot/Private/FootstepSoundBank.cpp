@@ -2,16 +2,44 @@
 #include "Sound/SoundBase.h"
 
 
-USoundBase* UFootstepSoundBank::GetSound(EPhysicalSurface Surface) const
+FSurfaceSoundPick UFootstepSoundBank::GetSound(EPhysicalSurface Surface) const
 {
+	// Find Sound according to Surface
+	const FSurfaceSoundSet* Found = SurfaceSounds.Find(Surface);
+	FSurfaceSoundPick Pick;
 
-	const TObjectPtr<USoundBase>* Found = SurfaceSounds.Find(Surface);
 
-	if(Found && *Found)
+	if (!Found || Found->Sounds.IsEmpty())
 	{
-		return *Found;
+		Found = SurfaceSounds.Find(DefaultSurface);
 	}
 
-	return DefaultSound;
+	if(Found && !Found->Sounds.IsEmpty())
+	{
+		int32 Index = 0;
+		int32 TotalSoundNum = Found->Sounds.Num();
+		// Avoid Repeat last played sound
+		if ( Found->bAvoidRepeat && Found->LastIndex != INDEX_NONE && Found->LastIndex < TotalSoundNum && TotalSoundNum > 1)
+		{
+			Index = FMath::RandRange(0, TotalSoundNum - 2);
+			if (Index >= Found->LastIndex)
+			{
+				Index++;
+			}
+		}
+		else
+		{
+			Index = FMath::RandRange(0, TotalSoundNum -1);
+		}
+		
+		Found->LastIndex = Index;
+
+		// Update 
+		Pick.Sound = Found->Sounds[Index];
+		Pick.Volume = FMath::FRandRange(Found->VolumeRange.Min, Found->VolumeRange.Max);
+		Pick.Pitch = FMath::FRandRange(Found->PitchRange.Min, Found->PitchRange.Max);
+	}
+
+	return Pick;
 
 }
