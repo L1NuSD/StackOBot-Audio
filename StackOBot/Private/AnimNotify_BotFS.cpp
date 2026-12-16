@@ -5,13 +5,17 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "Engine/World.h"
+#include "Engine/Engine.h"
 #include "GameFramework/Character.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "FootstepSoundBank.h"
 #include "DrawDebugHelpers.h"
 #include "Sound/SoundAttenuation.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundSubmix.h"
 #include "BotAudioLog.h"
 #include "HAL/IConsoleManager.h"
+
 
 static TAutoConsoleVariable<int32> CVarBotAudioDebug(
 	TEXT("bot.Audio.Debug"),
@@ -84,17 +88,35 @@ void UAnimNotify_BotFS::Notify(
 
 	const EPhysicalSurface Surface = UPhysicalMaterial::DetermineSurfaceType(Hit.PhysMaterial.Get());
 
-	//Play Sound
+	// Spawn Sound at Location
+	// Send to Revevrb Submix according to Reverb Send Level
 	FSurfaceSoundPick FootstepSound = SoundBank->GetSound(Surface);
-	UGameplayStatics::PlaySoundAtLocation(MeshComp, FootstepSound.Sound, Hit.ImpactPoint, FootstepSound.Volume, FootstepSound.Pitch, 0.f, SoundBank->Attenuation);
+	UAudioComponent* AudioComp = UGameplayStatics::SpawnSoundAtLocation(MeshComp, FootstepSound.Sound, Hit.ImpactPoint, FRotator::ZeroRotator,FootstepSound.Volume, FootstepSound.Pitch, 0.f, SoundBank->Attenuation);
+	if (AudioComp && SoundBank->ReverbSubmix)
+	{
+		AudioComp->SetSubmixSend(SoundBank->ReverbSubmix, SoundBank->ReverbSendLevel);
+	}
 
 	// Console Debug
-	if (DebugLevel >= 1) 
+	if (DebugLevel >= 1)
 	{
-		UE_LOG(LogBotAudio, Log, TEXT("%s on %s (Surface%d) -> %s  vol %.2f  pitch %.2f"),
-			*FootBone.ToString(), *GetNameSafe(Hit.PhysMaterial.Get()), (int32)Surface,
+		// Surface display name from Project Settings
+		const FString SurfaceName = StaticEnum<EPhysicalSurface>()->GetDisplayNameTextByValue(Surface).ToString();
+
+		// Message for log and screen
+		const FString Msg = FString::Printf(TEXT("%s | %s (%s) | %s | vol %.2f | pitch %.2f"),
+			*FootBone.ToString(), *GetNameSafe(Hit.PhysMaterial.Get()), *SurfaceName,
 			*GetNameSafe(FootstepSound.Sound), FootstepSound.Volume, FootstepSound.Pitch);
 
+		UE_LOG(LogBotAudio, Log, TEXT("%s"), *Msg);
+
+		if (GEngine)
+		{
+			const bool bLeftFoot = (FootBone == FName(TEXT("foot_l")));
+			const FColor Color = bLeftFoot ? FColor::Cyan : FColor::Yellow;
+			const int32 Key = bLeftFoot ? 1 : 2;   
+			GEngine->AddOnScreenDebugMessage(Key, 2.f, Color, Msg);
+		}
 	}
 	
 }

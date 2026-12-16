@@ -1,5 +1,6 @@
 #include "FootstepSoundBank.h"
 #include "Sound/SoundBase.h"
+#include "Kismet/GameplayStatics.h"
 
 
 FSurfaceSoundPick UFootstepSoundBank::GetSound(EPhysicalSurface Surface) const
@@ -43,3 +44,19 @@ FSurfaceSoundPick UFootstepSoundBank::GetSound(EPhysicalSurface Surface) const
 	return Pick;
 
 }
+
+#if WITH_EDITOR
+void UFootstepSoundBank::Audition()
+{
+	FSurfaceSoundPick AuditionSoundPick = GetSound(AuditionSurface);
+
+	if (!AuditionSoundPick.Sound)
+	{
+		return;
+	}
+
+	UGameplayStatics::PlaySound2D(GWorld, AuditionSoundPick.Sound, AuditionSoundPick.Volume, AuditionSoundPick.Pitch);
+
+}
+
+#endif

@@ -7,7 +7,7 @@
 
 class USoundBase;
 class USoundAttenuation;
-
+class USoundSubmixBase;
 
 USTRUCT()
 struct FSurfaceSoundSet
@@ -63,4 +63,25 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Footstep Audio")
 	TObjectPtr<USoundAttenuation> Attenuation = nullptr;
 
+	/** Reverb Submix that the footstep sent to . */
+	UPROPERTY(EditAnywhere, Category = "Footstep Audio")
+	TObjectPtr<USoundSubmixBase> ReverbSubmix = nullptr;
+
+	/** Reverb Submix Send Level. */
+	UPROPERTY(EditAnywhere, Category = "Footstep Audio", meta = (ClampMin = "0.0", ClampMax = "1.0", UIMin = "0.0", UIMax = "1.0"))
+	float ReverbSendLevel = 0.2f;
+
+	
+
+#if WITH_EDITORONLY_DATA
+	/** Surface to audition if Audition is clicked. */
+	UPROPERTY(EditAnywhere, Category = "Audition")
+	TEnumAsByte<EPhysicalSurface> AuditionSurface = SurfaceType1;
+#endif
+
+#if WITH_EDITOR
+	/** Play footstep from Audition Surface. */
+	UFUNCTION(CallInEditor, Category = "Audition")
+	void Audition();
+#endif
 };
