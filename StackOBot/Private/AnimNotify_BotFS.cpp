@@ -15,6 +15,9 @@
 #include "Sound/SoundSubmix.h"
 #include "BotAudioLog.h"
 #include "HAL/IConsoleManager.h"
+#include "EngineUtils.h"
+#include "Sound/AudioVolume.h"
+
 
 
 static TAutoConsoleVariable<int32> CVarBotAudioDebug(
@@ -81,18 +84,28 @@ void UAnimNotify_BotFS::Notify(
 
 	}
 	
-
 	if (!bHit) {
 		return;
 	}
 
 	const EPhysicalSurface Surface = UPhysicalMaterial::DetermineSurfaceType(Hit.PhysMaterial.Get());
 
+	// Check if in AudioVolume
+	bool bInAudioVolume = false;
+	for (TActorIterator<AAudioVolume> It(World); It; ++It) 
+	{
+		if (It->GetEnabled() && It->EncompassesPoint(Hit.ImpactPoint))
+		{
+			bInAudioVolume = true;
+			break;
+		}
+	}
+
 	// Spawn Sound at Location
 	// Send to Revevrb Submix according to Reverb Send Level
 	FSurfaceSoundPick FootstepSound = SoundBank->GetSound(Surface);
 	UAudioComponent* AudioComp = UGameplayStatics::SpawnSoundAtLocation(MeshComp, FootstepSound.Sound, Hit.ImpactPoint, FRotator::ZeroRotator,FootstepSound.Volume, FootstepSound.Pitch, 0.f, SoundBank->Attenuation);
-	if (AudioComp && SoundBank->ReverbSubmix)
+	if (AudioComp && SoundBank->ReverbSubmix && !bInAudioVolume)
 	{
 		AudioComp->SetSubmixSend(SoundBank->ReverbSubmix, SoundBank->ReverbSendLevel);
 	}
@@ -104,9 +117,9 @@ void UAnimNotify_BotFS::Notify(
 		const FString SurfaceName = StaticEnum<EPhysicalSurface>()->GetDisplayNameTextByValue(Surface).ToString();
 
 		// Message for log and screen
-		const FString Msg = FString::Printf(TEXT("%s | %s (%s) | %s | vol %.2f | pitch %.2f"),
+		const FString Msg = FString::Printf(TEXT("%s | %s (%s) | %s | vol %.2f | pitch %.2f | %s"),
 			*FootBone.ToString(), *GetNameSafe(Hit.PhysMaterial.Get()), *SurfaceName,
-			*GetNameSafe(FootstepSound.Sound), FootstepSound.Volume, FootstepSound.Pitch);
+			*GetNameSafe(FootstepSound.Sound), FootstepSound.Volume, FootstepSound.Pitch, bInAudioVolume ? TEXT("Indoor") : TEXT("Outdoor"));
 
 		UE_LOG(LogBotAudio, Log, TEXT("%s"), *Msg);
 
